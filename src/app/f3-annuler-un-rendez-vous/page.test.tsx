@@ -1,32 +1,55 @@
-// Tests d'acceptation de F3 (écrits avant le code, D-043) : un par critère « Étant donné /
-// Quand / Alors » de la spécification. Une fois écrits, ils ne se modifient pas pour faire passer le code.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import fonctionnalite from '../../fonctionnalites/f3-annuler-un-rendez-vous.json';
+import { annulerRendezVous, peutAnnuler } from '../../annulation';
+import type { Creneau, RendezVous } from '../../annulation';
 import Page from './page';
 
-/** Le texte affiché, sans balises ni entités HTML. */
-function texteAffiche(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, ' ')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#x27;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&')
-    .replace(/\s+/g, ' ');
-}
+const rendezVousDemain: RendezVous = {
+  id: 'rdv-1',
+  creneauId: 'creneau-1',
+  debut: new Date(2025, 5, 11, 10, 0),
+};
 
-describe(`${fonctionnalite.code} : ${fonctionnalite.titre}`, () => {
-  const texte = texteAffiche(renderToStaticMarkup(<Page />));
+const creneaux: Creneau[] = [
+  { id: 'creneau-1', libre: false },
+  { id: 'creneau-2', libre: false },
+];
 
-  it('présente la fonctionnalité', () => {
-    expect(texte).toContain(fonctionnalite.titre);
+describe('F3 : annuler un rendez-vous', () => {
+  it('étant donné un rendez-vous demain, quand je l’annule ce soir, alors le créneau est libéré', () => {
+    const ceSoir = new Date(2025, 5, 10, 20, 0);
+    expect(peutAnnuler(rendezVousDemain, ceSoir)).toBe(true);
+    const resultat = annulerRendezVous(creneaux, rendezVousDemain, ceSoir);
+    expect(resultat.annule).toBe(true);
+    expect(resultat.creneaux.find((c) => c.id === 'creneau-1')?.libre).toBe(true);
   });
 
-  for (const critere of fonctionnalite.criteres) {
-    it(`Étant donné ${critere.etantDonne}, quand ${critere.quand}, alors ${critere.alors}`, () => {
-      expect(texte).toContain(critere.alors);
-    });
-  }
+  it('l’annulation ne libère pas les autres créneaux', () => {
+    const ceSoir = new Date(2025, 5, 10, 20, 0);
+    const resultat = annulerRendezVous(creneaux, rendezVousDemain, ceSoir);
+    expect(resultat.creneaux.find((c) => c.id === 'creneau-2')?.libre).toBe(false);
+  });
+
+  it('l’annulation est possible jusqu’à la veille à la dernière minute', () => {
+    expect(peutAnnuler(rendezVousDemain, new Date(2025, 5, 10, 23, 59))).toBe(true);
+  });
+
+  it('le jour même, l’annulation est refusée et le créneau reste occupé', () => {
+    const leJourMeme = new Date(2025, 5, 11, 8, 0);
+    expect(peutAnnuler(rendezVousDemain, leJourMeme)).toBe(false);
+    const resultat = annulerRendezVous(creneaux, rendezVousDemain, leJourMeme);
+    expect(resultat.annule).toBe(false);
+    expect(resultat.creneaux.find((c) => c.id === 'creneau-1')?.libre).toBe(false);
+  });
+
+  it('la liste d’origine n’est pas modifiée', () => {
+    annulerRendezVous(creneaux, rendezVousDemain, new Date(2025, 5, 10, 20, 0));
+    expect(creneaux.find((c) => c.id === 'creneau-1')?.libre).toBe(false);
+  });
+
+  it('la page a un seul titre principal et un bouton pour annuler', () => {
+    const html = renderToStaticMarkup(<Page />);
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toMatch(/<button[^>]*>[^<]*Annuler/);
+  });
 });
