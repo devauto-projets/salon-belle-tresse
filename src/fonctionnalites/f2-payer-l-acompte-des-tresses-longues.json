@@ -1,0 +1,14 @@
+{
+  "code": "F2",
+  "titre": "Payer l’acompte des tresses longues",
+  "enTantQue": "cliente",
+  "jeVeux": "payer l’acompte par Mobile Money",
+  "afinDe": "confirmer une prestation de plus de trois heures",
+  "criteres": [
+    {
+      "etantDonne": "des tresses longues choisies",
+      "quand": "je paie l’acompte",
+      "alors": "le rendez-vous est confirmé"
+    }
+  ]
+}
