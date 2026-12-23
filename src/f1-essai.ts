@@ -1,3 +1,5 @@
-type EssaiDuCorrecteur = { code: string };
+interface EssaiDuCorrecteur {
+  code: string;
+}
 
 export const essai: EssaiDuCorrecteur = { code: 'F1' };
