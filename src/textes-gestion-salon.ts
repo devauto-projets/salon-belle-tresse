@@ -1,0 +1,16 @@
+export const textesGestionSalon = {
+  titre: 'Gérer les prestations et les horaires',
+  prestations: 'Prestations',
+  nomPrestation: 'Nom de la prestation',
+  dureePrestation: 'Durée en minutes',
+  ajouterPrestation: 'Ajouter la prestation',
+  horaires: 'Horaires',
+  ouvert: 'Ouvert le',
+  ouverture: 'ouverture',
+  fermeture: 'fermeture',
+  joursBloques: 'Jours bloqués',
+  dateABloquer: 'Date à bloquer',
+  bloquer: 'Bloquer ce jour',
+  aucunJourBloque: 'Aucun jour bloqué.',
+  minutes: 'min',
+};
